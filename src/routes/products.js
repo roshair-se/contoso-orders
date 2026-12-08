@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const pool = require('../db');
 
 const router = express.Router();
@@ -12,7 +13,12 @@ router.get('/', (req, res) => {
 });
 
 // Search products by name
-router.get('/search', (req, res) => {
+router.get('/search', rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: true,
+  legacyHeaders: false
+}), (req, res) => {
   const q = req.query.q;
   pool.query('SELECT id, sku, name, price_paise FROM products WHERE name LIKE ?', ['%' + q + '%'], (err, rows) => {
     if (err) return res.status(500).send('Search failed');

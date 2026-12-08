@@ -21,7 +21,7 @@ test('binds the product search term as a query parameter', () => {
 
   try {
     const router = require('../src/routes/products');
-    const search = router.stack.find((layer) => layer.route.path === '/search').route.stack[0].handle;
+    const search = router.stack.find((layer) => layer.route.path === '/search').route.stack.at(-1).handle;
     const term = "tea' OR 1=1 --";
 
     search(
@@ -32,6 +32,50 @@ test('binds the product search term as a query parameter', () => {
     assert.strictEqual(query, 'SELECT id, sku, name, price_paise FROM products WHERE name LIKE ?');
     assert.deepStrictEqual(values, ['%' + term + '%']);
   } finally {
+    delete require.cache[productsPath];
+    if (originalDb) {
+      require.cache[dbPath] = originalDb;
+    } else {
+      delete require.cache[dbPath];
+    }
+  }
+});
+
+test('limits product searches before querying the database', async () => {
+  const dbPath = require.resolve('../src/db');
+  const productsPath = require.resolve('../src/routes/products');
+  const originalDb = require.cache[dbPath];
+  let queries = 0;
+  let server;
+
+  require.cache[dbPath] = {
+    exports: {
+      query(sql, params, callback) {
+        queries++;
+        callback(null, []);
+      }
+    }
+  };
+  delete require.cache[productsPath];
+
+  try {
+    const app = require('express')();
+    app.use('/products', require('../src/routes/products'));
+    server = app.listen(0);
+    await new Promise((resolve) => server.once('listening', resolve));
+    const url = `http://127.0.0.1:${server.address().port}/products/search?q=tea`;
+
+    for (let i = 0; i < 60; i++) {
+      const response = await fetch(url);
+      assert.strictEqual(response.status, 200);
+      await response.text();
+    }
+    const response = await fetch(url);
+    assert.strictEqual(response.status, 429);
+    await response.text();
+    assert.strictEqual(queries, 60);
+  } finally {
+    if (server) await new Promise((resolve, reject) => server.close((err) => err ? reject(err) : resolve()));
     delete require.cache[productsPath];
     if (originalDb) {
       require.cache[dbPath] = originalDb;
