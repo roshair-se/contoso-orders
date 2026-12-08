@@ -17,11 +17,7 @@ function calculateTotal(items, options = {}) {
     subtotal = subtotal - subtotal * LOYALTY_DISCOUNT;
   }
 
-  let total = subtotal + subtotal * GST_RATE;
-
-  if (options.loyaltyMember) {
-    total = total - total * LOYALTY_DISCOUNT;
-  }
+  const total = subtotal + subtotal * GST_RATE;
 
   return Math.round(total);
 }
