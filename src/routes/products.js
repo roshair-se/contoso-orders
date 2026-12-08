@@ -19,7 +19,7 @@ router.get('/search', rateLimit({
   standardHeaders: true,
   legacyHeaders: false
 }), (req, res) => {
-  const q = req.query.q;
+  const q = req.query.q ?? '';
   pool.query('SELECT id, sku, name, price_paise FROM products WHERE name LIKE ?', ['%' + q + '%'], (err, rows) => {
     if (err) return res.status(500).send('Search failed');
     if (rows.length === 0) {

@@ -7,13 +7,14 @@ test('binds the product search term as a query parameter', () => {
   const originalDb = require.cache[dbPath];
   let query;
   let values;
+  let error;
 
   require.cache[dbPath] = {
     exports: {
       query(sql, params, callback) {
         query = sql;
         values = params;
-        callback(null, []);
+        callback(error, []);
       }
     }
   };
@@ -23,14 +24,37 @@ test('binds the product search term as a query parameter', () => {
     const router = require('../src/routes/products');
     const search = router.stack.find((layer) => layer.route.path === '/search').route.stack.at(-1).handle;
     const term = "tea' OR 1=1 --";
+    const res = {
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      send(body) {
+        this.body = body;
+        return this;
+      },
+      json(body) {
+        this.body = body;
+        return this;
+      }
+    };
 
-    search(
-      { query: { q: term } },
-      { send() {} }
-    );
+    search({ query: { q: term } }, res);
 
     assert.strictEqual(query, 'SELECT id, sku, name, price_paise FROM products WHERE name LIKE ?');
     assert.deepStrictEqual(values, ['%' + term + '%']);
+
+    search({ query: {} }, res);
+    assert.deepStrictEqual(values, ['%%']);
+    assert.strictEqual(res.body, '<p>No products found for <b></b></p>');
+
+    search({ query: { q: '' } }, res);
+    assert.deepStrictEqual(values, ['%%']);
+
+    error = new Error('database unavailable');
+    search({ query: { q: term } }, res);
+    assert.strictEqual(res.statusCode, 500);
+    assert.strictEqual(res.body, 'Search failed');
   } finally {
     delete require.cache[productsPath];
     if (originalDb) {
