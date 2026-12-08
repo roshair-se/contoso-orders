@@ -25,7 +25,10 @@ router.post('/', (req, res) => {
 
 // Download an invoice
 router.get('/invoices/:file', (req, res) => {
-  fs.readFile(path.join(INVOICE_DIR, req.params.file), (err, data) => {
+  const file = path.basename(req.params.file);
+  if (file !== req.params.file) return res.status(404).send('Invoice not found');
+
+  fs.readFile(path.join(INVOICE_DIR, file), (err, data) => {
     if (err) return res.status(404).send('Invoice not found');
     res.type('application/pdf').send(data);
   });
