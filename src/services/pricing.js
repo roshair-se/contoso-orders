@@ -1,5 +1,5 @@
 // Pricing rules for Contoso Orders. All money values are integers in paise.
-const GST_RATE = 0.18;
+const GST_RATE = 0.12; // packaged food now taxed at 12%
 const LOYALTY_DISCOUNT = 0.05;
 
 function lineTotal(item) {
