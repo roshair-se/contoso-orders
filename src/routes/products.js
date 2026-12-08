@@ -14,7 +14,7 @@ router.get('/', (req, res) => {
 // Search products by name
 router.get('/search', (req, res) => {
   const q = req.query.q;
-  pool.query("SELECT id, sku, name, price_paise FROM products WHERE name LIKE '%" + q + "%'", (err, rows) => {
+  pool.query('SELECT id, sku, name, price_paise FROM products WHERE name LIKE ?', ['%' + q + '%'], (err, rows) => {
     if (err) return res.status(500).send('Search failed');
     if (rows.length === 0) {
       return res.send('<p>No products found for <b>' + q + '</b></p>');
