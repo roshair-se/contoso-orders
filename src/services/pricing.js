@@ -3,7 +3,7 @@ const GST_RATE = 0.18;
 const LOYALTY_DISCOUNT = 0.05;
 
 function lineTotal(item) {
-  const quantity = item.quantity || 1;
+  const quantity = item.quantity ?? 1;
   return item.pricePaise * quantity;
 }
 
