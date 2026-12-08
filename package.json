@@ -1,0 +1,21 @@
+{
+  "name": "contoso-orders",
+  "version": "1.4.0",
+  "description": "Contoso Orders - retail ordering service (demo app)",
+  "main": "src/server.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "4.21.2",
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15",
+    "minimist": "1.2.0",
+    "mysql": "2.18.1"
+  }
+}
