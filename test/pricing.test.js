@@ -10,3 +10,11 @@ test('adds 18% GST to the subtotal', () => {
 test('an empty cart costs nothing', () => {
   assert.strictEqual(calculateTotal([]), 0);
 });
+
+test('an item with zero quantity costs nothing', () => {
+  assert.strictEqual(calculateTotal([{ pricePaise: 10000, quantity: 0 }]), 0);
+});
+
+test('an item with missing quantity defaults to one unit', () => {
+  assert.strictEqual(calculateTotal([{ pricePaise: 10000 }]), 11800);
+});
