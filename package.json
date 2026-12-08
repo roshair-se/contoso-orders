@@ -15,7 +15,7 @@
     "express": "4.21.2",
     "jsonwebtoken": "8.5.1",
     "lodash": "4.17.15",
-    "minimist": "1.2.0",
+    "minimist": "1.2.6",
     "mysql": "2.18.1"
   }
 }
