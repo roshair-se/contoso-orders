@@ -51,6 +51,11 @@ test('binds the product search term as a query parameter', () => {
     search({ query: { q: '' } }, res);
     assert.deepStrictEqual(values, ['%%']);
 
+    const markup = '<img src=x onerror="alert(1)">';
+    search({ query: { q: markup } }, res);
+    assert.deepStrictEqual(values, ['%' + markup + '%']);
+    assert.strictEqual(res.body, '<p>No products found for <b>&lt;img src=x onerror=&quot;alert(1)&quot;&gt;</b></p>');
+
     error = new Error('database unavailable');
     search({ query: { q: term } }, res);
     assert.strictEqual(res.statusCode, 500);

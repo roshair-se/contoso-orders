@@ -1,5 +1,6 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const { escape } = require('lodash');
 const pool = require('../db');
 
 const router = express.Router();
@@ -23,7 +24,7 @@ router.get('/search', rateLimit({
   pool.query('SELECT id, sku, name, price_paise FROM products WHERE name LIKE ?', ['%' + q + '%'], (err, rows) => {
     if (err) return res.status(500).send('Search failed');
     if (rows.length === 0) {
-      return res.send('<p>No products found for <b>' + q + '</b></p>');
+      return res.send('<p>No products found for <b>' + escape(q) + '</b></p>');
     }
     res.json(rows);
   });
