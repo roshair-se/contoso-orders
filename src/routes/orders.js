@@ -12,7 +12,7 @@ const INVOICE_DIR = path.join(__dirname, '..', '..', 'invoices');
 router.post('/', (req, res) => {
   const { customerId, items, loyaltyMember } = req.body;
   const total = calculateTotal(items, { loyaltyMember });
-  const ref = new Buffer(customerId + ':' + Date.now()).toString('base64');
+  const ref = Buffer.from(customerId + ':' + Date.now()).toString('base64');
   pool.query(
     'INSERT INTO orders (ref, customer_id, total_paise) VALUES (?, ?, ?)',
     [ref, customerId, total],
