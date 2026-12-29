@@ -16,4 +16,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 18
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
